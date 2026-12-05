@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MedChain · Medicine Supply Chain</title>
+<style>
+  :root{
+    --bg:#f3f6f6; --card:#ffffff; --ink:#12262a; --mute:#5a6a6c; --line:#dfe6e6;
+    --brand:#0f766e; --brand-dark:#0b5d57; --deep:#0e2a2f; --accent:#f2b84b;
+    --ok:#15803d; --bad:#b91c1c; --warn:#b45309;
+    --shadow:0 1px 2px rgba(14,42,47,.06),0 8px 24px rgba(14,42,47,.06);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  a{color:var(--brand)}
+
+  /* Header */
+  header{background:linear-gradient(135deg,#0b2024,#15434a);color:#fff}
+  .bar{max-width:1080px;margin:0 auto;padding:18px 20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+  .logo{display:flex;align-items:center;gap:12px;font-weight:700;font-size:20px;letter-spacing:.2px}
+  .logo i{width:36px;height:36px;border-radius:10px;background:var(--accent);display:grid;place-items:center;color:var(--deep);font-style:normal;font-weight:800}
+  .logo small{display:block;font-weight:400;font-size:12px;color:#a9c7c7;letter-spacing:.3px}
+  .wallet{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;font-size:13px;background:rgba(255,255,255,.12);color:#fff}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:#94a3a3}
+  .pill.on .dot{background:#34d399}
+  .hero{max-width:1080px;margin:0 auto;padding:8px 20px 36px}
+  .hero h1{margin:0 0 6px;font-size:30px;line-height:1.2}
+  .hero p{margin:0;color:#bcd6d6;max-width:640px}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;font-size:13px}
+  .meta .pill{background:rgba(255,255,255,.08)}
+  nav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  nav .in{max-width:1080px;margin:0 auto;padding:0 20px;display:flex;gap:4px;overflow-x:auto}
+  nav a{padding:14px 14px;text-decoration:none;color:var(--mute);font-size:14px;font-weight:600;white-space:nowrap;border-bottom:3px solid transparent}
+  nav a:hover{color:var(--brand);border-color:var(--brand)}
+
+  /* Layout */
+  main{max-width:1080px;margin:24px auto 80px;padding:0 20px;display:grid;gap:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:var(--shadow);scroll-margin-top:70px}
+  .card h2{margin:0;font-size:19px;display:flex;align-items:center;gap:12px}
+  .num{width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;font-size:14px;display:grid;place-items:center;flex:none}
+  .hint{margin:6px 0 18px 42px;color:var(--mute);font-size:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:16px}
+  label{display:block;font-size:12px;font-weight:600;color:var(--mute);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+  input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px;background:#fff;color:var(--ink);font-family:inherit}
+  input:focus,select:focus{outline:2px solid rgba(15,118,110,.35);border-color:var(--brand)}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  button{background:var(--brand);color:#fff;border:0;border-radius:10px;padding:11px 18px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+  button:hover{background:var(--brand-dark)}
+  button.ghost{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+  button.ghost:hover{background:#eef7f6}
+  button.gold{background:var(--accent);color:var(--deep)}
+  button.gold:hover{background:#e6a935}
+  button:disabled{opacity:.55;cursor:progress}
+  .note{font-size:13px;color:var(--mute)}
+  .mono{font-family:ui-monospace,Consolas,monospace;font-size:13px;word-break:break-all}
+
+  /* Verify result */
+  .result{margin-top:20px}
+  .prod{border:1px solid var(--line);border-radius:14px;padding:20px;background:#fafcfc}
+  .prod h3{margin:0 0 6px;font-size:22px}
+  .badge{display:inline-block;padding:3px 12px;border-radius:99px;font-size:12px;font-weight:700;letter-spacing:.3px}
+  .st0{background:#e0f2fe;color:#075985}.st1{background:#fef3c7;color:#92400e}
+  .st2{background:#ede9fe;color:#5b21b6}.st3{background:#dcfce7;color:#166534}
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:16px 0}
+  .fact b{display:block;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+  .alert{padding:14px 16px;border-radius:12px;background:#fef2f2;color:var(--bad);border:1px solid #fecaca}
+  ol.timeline{list-style:none;margin:18px 0 0;padding:0 0 0 18px;border-left:3px solid var(--brand)}
+  ol.timeline li{position:relative;margin:0 0 18px;padding-left:18px}
+  ol.timeline li::before{content:"";position:absolute;left:-28px;top:4px;width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid var(--brand)}
+  ol.timeline li:last-child::before{background:var(--brand)}
+  ol.timeline small{color:var(--mute);word-break:break-all}
+
+  /* Table */
+  .tbl{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--mute);text-align:left;padding:10px;border-bottom:2px solid var(--line)}
+  td{padding:12px 10px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  .empty{padding:24px;text-align:center;color:var(--mute)}
+
+  /* Toast */
+  #toast{position:fixed;right:20px;bottom:20px;max-width:420px;padding:14px 18px;border-radius:12px;background:var(--deep);color:#fff;box-shadow:0 12px 32px rgba(0,0,0,.25);font-size:14px;display:none;z-index:20}
+  #toast.ok{background:#14532d}#toast.err{background:#7f1d1d}
+  #toast a{color:var(--accent)}
+  footer{text-align:center;color:var(--mute);font-size:13px;padding:0 20px 40px}
+  @media (max-width:600px){.hero h1{font-size:24px}.hint{margin-left:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="logo"><i>M</i><div>MedChain<small>Medicine supply chain on Ethereum</small></div></div>
+    <div class="wallet">
+      <span class="pill" id="netPill"><span class="dot"></span><span id="netText">Not connected</span></span>
+      <span class="pill" id="rolePill" style="display:none"></span>
+      <button class="gold" id="btnConnect">Connect wallet</button>
+    </div>
+  </div>
+  <div class="hero">
+    <h1>Trace every pack, from factory to pharmacy</h1>
+    <p>Each hand-over is recorded on the blockchain, so the full history of a medicine can be verified and cannot be altered.</p>
+    <div class="meta">
+      <span class="pill">Network: Sepolia testnet</span>
+      <span class="pill">Contract: <a id="contractLink" href="#" target="_blank" rel="noopener" style="color:#fff">loading…</a></span>
+    </div>
+  </div>
+</header>
+<nav><div class="in">
+  <a href="#roles">Roles</a><a href="#register">Register product</a><a href="#transfer">Transfer &amp; sale</a><a href="#verify">Verify</a><a href="#catalogue">Catalogue</a>
+</div></nav>
+
+<main>
+  <section class="card" id="roles">
+    <h2><span class="num">1</span>Role management</h2>
+    <p class="hint">Administrator only. Assign a role to a wallet address, or look up the role of an address.</p>
+    <div class="grid">
+      <div><label for="roleAddr">Wallet address</label><input id="roleAddr" placeholder="0x…"></div>
+      <div><label for="roleType">Role</label>
+        <select id="roleType"><option value="1">Manufacturer</option><option value="2">Distributor</option><option value="3">Pharmacy</option></select></div>
+    </div>
+    <div class="actions"><button id="btnRole">Assign role</button></div>
+    <div class="grid" style="margin-top:20px">
+      <div><label for="checkAddr">Look up a role</label><input id="checkAddr" placeholder="0x…"></div>
+    </div>
+    <div class="actions"><button class="ghost" id="btnCheck">Check role</button><span class="note" id="roleOut"></span></div>
+  </section>
+
+  <section class="card" id="register">
+    <h2><span class="num">2</span>Register a product</h2>
+    <p class="hint">Manufacturer only. Name, batch and location are written on-chain. Description, price and expiry are stored in the backend database.</p>
+    <div class="grid">
+      <div><label for="pName">Medicine name</label><input id="pName" placeholder="e.g. Augmentin 625 mg"></div>
+      <div><label for="pBatch">Batch number</label><input id="pBatch" placeholder="e.g. B-202"></div>
+      <div><label for="pLoc">Location</label><input id="pLoc" placeholder="e.g. Karachi factory"></div>
+    </div>
+    <div class="grid">
+      <div><label for="pDesc">Description</label><input id="pDesc" placeholder="e.g. Antibiotic tablets, pack of 14"></div>
+      <div><label for="pPrice">Price (PKR)</label><input id="pPrice" inputmode="decimal" placeholder="e.g. 850"></div>
+      <div><label for="pExpiry">Expiry date</label><input id="pExpiry" type="date"></div>
+    </div>
+    <div class="actions"><button id="btnCreate">Register product</button></div>
+  </section>
+
+  <section class="card" id="transfer">
+    <h2><span class="num">3</span>Transfer &amp; sale</h2>
+    <p class="hint">The current owner passes the product to the next party: Manufacturer → Distributor → Pharmacy. The Pharmacy then marks it as sold.</p>
+    <div class="grid">
+      <div><label for="tId">Product ID</label><input id="tId" type="number" min="1" placeholder="e.g. 1"></div>
+      <div><label for="tTo">Receiver address</label><input id="tTo" placeholder="0x… (not needed for sale)"></div>
+      <div><label for="tLoc">Location</label><input id="tLoc" placeholder="e.g. Hyderabad depot"></div>
+    </div>
+    <div class="actions">
+      <button id="btnTransfer">Transfer product</button>
+      <button class="ghost" id="btnSold">Mark as sold</button>
+    </div>
+  </section>
+
+  <section class="card" id="verify">
+    <h2><span class="num">4</span>Verify authenticity</h2>
+    <p class="hint">Enter a product ID to see its complete on-chain journey. No wallet is required for this check.</p>
+    <div class="grid" style="grid-template-columns:minmax(180px,320px)">
+      <div><label for="vId">Product ID</label><input id="vId" type="number" min="1" placeholder="e.g. 1"></div>
+    </div>
+    <div class="actions"><button id="btnVerify">Verify product</button></div>
+    <div class="result" id="vOut"></div>
+  </section>
+
+  <section class="card" id="catalogue">
+    <h2><span class="num">5</span>Product catalogue</h2>
+    <p class="hint">Products registered through this website, with the details stored in the backend database.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>ID</th><th>Name</th><th>Batch</th><th>Price (PKR)</th><th>Expiry</th></tr></thead>
+      <tbody id="list"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+    </table></div>
+  </section>
+</main>
+<footer>MedChain · Blockchain supply chain project · Running on the Sepolia test network</footer>
+<div id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+<script>
+const API = '../backend/api';
+const EXPLORER = 'https://sepolia.etherscan.io';
+const ROLES = ['No role', 'Manufacturer', 'Distributor', 'Pharmacy'];
+let contract = null, signer = null, account = null, cfg = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const short = a => a ? a.slice(0, 6) + '…' + a.slice(-4) : '';
+
+/* ---------- Notifications ---------- */
+let toastTimer;
+function toast(msg, kind = '', txHash = null, sticky = false) {
+  const t = $('toast');
+  t.className = kind; t.textContent = msg; t.style.display = 'block';
+  if (txHash) {
+    t.appendChild(document.createTextNode(' '));
+    const a = document.createElement('a');
+    a.href = EXPLORER + '/tx/' + txHash; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'View on Etherscan';
+    t.appendChild(a);
+  }
+  clearTimeout(toastTimer);
+  if (!sticky) toastTimer = setTimeout(() => { t.style.display = 'none'; }, kind === 'err' ? 9000 : 6000);
+}
+function errText(e) {
+  const m = e.reason || e.shortMessage || e.message || String(e);
+  if (/user rejected|denied/i.test(m)) return 'Transaction was cancelled in the wallet.';
+  if (/insufficient funds/i.test(m)) return 'Not enough test ETH in this account to pay the network fee.';
+  return m.slice(0, 220);
+}
+async function run(btn, fn) {
+  const label = btn.textContent;
+  btn.disabled = true;
+  try { await fn(); } catch (e) { toast(errText(e), 'err'); }
+  btn.disabled = false; btn.textContent = label;
+}
+function needWallet() { if (!contract) throw new Error('Please connect your wallet first.'); }
+function needAddress(v, name) { if (!ethers.isAddress(v)) throw new Error(name + ' must be a valid wallet address (0x…).'); }
+
+async function send(txPromise, label) {
+  toast(label + ': confirm the transaction in your wallet…', '', null, true);
+  const tx = await txPromise;
+  toast(label + ': waiting for network confirmation…', '', tx.hash, true);
+  const rc = await tx.wait();
+  toast(label + ' confirmed.', 'ok', tx.hash);
+  return rc;
+}
+
+/* ---------- Configuration ---------- */
+async function loadConfig() {
+  try {
+    cfg = await fetch(API + '/config.php').then(r => r.json());
+    const a = $('contractLink');
+    a.textContent = short(cfg.contractAddress);
+    a.href = EXPLORER + '/address/' + cfg.contractAddress;
+  } catch { $('contractLink').textContent = 'backend not reachable'; }
+}
+
+/* ---------- Wallet ---------- */
+$('btnConnect').onclick = () => run($('btnConnect'), async () => {
+  if (!window.ethereum) throw new Error('No wallet found. Please install MetaMask.');
+  const provider = new ethers.BrowserProvider(window.ethereum);
+  await provider.send('eth_requestAccounts', []);
+  const net = await provider.getNetwork();
+  if (net.chainId !== 11155111n) {
+    try { await provider.send('wallet_switchEthereumChain', [{ chainId: '0xaa36a7' }]); }
+    catch { throw new Error('Please switch your wallet to the Sepolia test network.'); }
+  }
+  const p2 = new ethers.BrowserProvider(window.ethereum);
+  signer = await p2.getSigner();
+  account = await signer.getAddress();
+  const abi = await fetch('abi.json').then(r => r.json());
+  if (!cfg) await loadConfig();
+  if (!cfg || /^0x0+$/.test(cfg.contractAddress)) throw new Error('Set CONTRACT_ADDRESS in backend/config.php first.');
+  contract = new ethers.Contract(cfg.contractAddress, abi, signer);
+  await showWallet();
+  toast('Wallet connected.', 'ok');
+});
+
+async function showWallet() {
+  $('netPill').classList.add('on');
+  $('netText').textContent = short(account) + ' · Sepolia';
+  $('btnConnect').textContent = 'Connected';
+  const admin = (await contract.admin()).toLowerCase() === account.toLowerCase();
+  const role = Number(await contract.roles(account));
+  const rp = $('rolePill');
+  rp.style.display = 'inline-flex';
+  rp.textContent = admin ? 'Role: Administrator' : 'Role: ' + ROLES[role];
+}
+if (window.ethereum) {
+  window.ethereum.on?.('accountsChanged', () => location.reload());
+  window.ethereum.on?.('chainChanged', () => location.reload());
+}
+
+/* ---------- 1. Roles ---------- */
+$('btnRole').onclick = () => run($('btnRole'), async () => {
+  needWallet();
+  const addr = $('roleAddr').value.trim();
+  needAddress(addr, 'Wallet address');
+  await send(contract.assignRole(addr, $('roleType').value), 'Assign role');
+});
+$('btnCheck').onclick = () => run($('btnCheck'), async () => {
+  needWallet();
+  const addr = $('checkAddr').value.trim();
+  needAddress(addr, 'Wallet address');
+  $('roleOut').textContent = ROLES[Number(await contract.roles(addr))];
+});
+
+/* ---------- 2. Register product ---------- */
+$('btnCreate').onclick = () => run($('btnCreate'), async () => {
+  needWallet();
+  const name = $('pName').value.trim(), batch = $('pBatch').value.trim();
+  if (!name || !batch) throw new Error('Medicine name and batch number are required.');
+  const rc = await send(contract.createProduct(name, batch, $('pLoc').value.trim() || 'Not specified'), 'Register product');
+  let id = null;
+  for (const log of rc.logs) {
+    try { const p = contract.interface.parseLog(log); if (p && p.name === 'ProductCreated') id = Number(p.args.id); } catch {}
+  }
+  if (id !== null) {
+    const res = await fetch(API + '/products.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+      productId: id, txHash: rc.hash, name, batchNo: batch,
+      description: $('pDesc').value, price: $('pPrice').value, expiry: $('pExpiry').value
+    })});
+    if (!res.ok) toast('Registered on-chain, but the backend could not save the extra details.', 'err');
+  }
+  toast('Product registered. Product ID: ' + id + '. Keep this ID for transfers and verification.', 'ok', rc.hash, true);
+  $('vId').value = id; loadList();
+});
+
+/* ---------- 3. Transfer & sale ---------- */
+function needId() {
+  const v = $('tId').value;
+  if (!v || Number(v) < 1) throw new Error('Enter a valid product ID.');
+  return v;
+}
+$('btnTransfer').onclick = () => run($('btnTransfer'), async () => {
+  needWallet();
+  const id = needId(), to = $('tTo').value.trim();
+  needAddress(to, 'Receiver address');
+  await send(contract.transferProduct(id, to, $('tLoc').value.trim() || 'Not specified'), 'Transfer');
+});
+$('btnSold').onclick = () => run($('btnSold'), async () => {
+  needWallet();
+  await send(contract.markSold(needId(), $('tLoc').value.trim() || 'Pharmacy counter'), 'Mark as sold');
+});
+
+/* ---------- 4. Verify (PHP backend reads the chain) ---------- */
+async function verify() {
+  const id = $('vId').value;
+  if (!id || Number(id) < 1) throw new Error('Enter a valid product ID.');
+  const r = await fetch(API + '/verify.php?id=' + encodeURIComponent(id)).then(r => r.json());
+  if (!r.verified) {
+    $('vOut').innerHTML = '<div class="alert"><b>Not verified.</b> No product with this ID was found on the blockchain.</div>';
+    return;
+  }
+  const p = r.product, d = r.details || {};
+  const stageIdx = ['Manufactured', 'With Distributor', 'At Pharmacy', 'Sold'].indexOf(p.stage);
+  $('vOut').innerHTML =
+    '<div class="prod">' +
+      '<h3>' + esc(p.name) + ' <span class="badge st' + stageIdx + '">' + esc(p.stage) + '</span></h3>' +
+      '<div class="note">Verified on the blockchain · Product ID ' + esc(p.id) + ' · Batch ' + esc(p.batchNo) + '</div>' +
+      '<div class="facts">' +
+        '<div class="fact"><b>Manufacturer</b><span class="mono">' + esc(p.manufacturer) + '</span></div>' +
+        '<div class="fact"><b>Current owner</b><span class="mono">' + esc(p.currentOwner) + '</span></div>' +
+        (d.price ? '<div class="fact"><b>Price</b>PKR ' + esc(d.price) + '</div>' : '') +
+        (d.expiry ? '<div class="fact"><b>Expiry</b>' + esc(d.expiry) + '</div>' : '') +
+        (d.description ? '<div class="fact"><b>Description</b>' + esc(d.description) + '</div>' : '') +
+      '</div>' +
+      '<b>Journey</b>' +
+      '<ol class="timeline">' + r.history.map(h =>
+        '<li><b>' + esc(h.stage) + '</b> · ' + esc(h.location) +
+        '<br><small>' + esc(h.actor) + '<br>' + esc(new Date(h.time).toLocaleString()) + '</small></li>').join('') + '</ol>' +
+    '</div>';
+}
+$('btnVerify').onclick = () => run($('btnVerify'), verify);
+
+/* ---------- 5. Catalogue ---------- */
+async function loadList() {
+  try {
+    const rows = await fetch(API + '/products.php').then(r => r.json());
+    $('list').innerHTML = Array.isArray(rows) && rows.length ? rows.map(r =>
+      '<tr><td>' + esc(r.product_id) + '</td><td>' + esc(r.name) + '</td><td>' + esc(r.batch_no) +
+      '</td><td>' + esc(r.price) + '</td><td>' + esc(r.expiry) + '</td></tr>').join('')
+      : '<tr><td colspan="5" class="empty">No products registered through the website yet.</td></tr>';
+  } catch { $('list').innerHTML = '<tr><td colspan="5" class="empty">The backend is not reachable.</td></tr>'; }
+}
+
+/* ---------- Start-up ---------- */
+loadConfig(); loadList();
+const qid = new URLSearchParams(location.search).get('id');   // allows direct links such as ?id=1 (e.g. from a QR code)
+if (qid) { $('vId').value = qid; verify().catch(e => toast(errText(e), 'err')); }
+</script>
+</body>
+</html>
